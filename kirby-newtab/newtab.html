@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swimming Kirby 收藏夹新标签页</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png" />
+  <link rel="stylesheet" href="css/newtab.css" />
+</head>
+<body>
+  <canvas id="sceneCanvas"></canvas>
+  <div id="expandScrim" class="expand-scrim"></div>
+
+  <div id="loadingMask" class="loading-mask">LOADING KIRBY LAGOON...</div>
+
+  <!-- Original-Font Swimming Kirby Date & Clock HUD (top-left open water, balanced opposite Kirby) -->
+  <div id="kirbyClockHud" class="kirby-hud">
+    <div id="clockDay" class="kh-day">F R I D A Y</div>
+    <div id="clockDate" class="kh-date">18 DEC 2026</div>
+    <div id="clockTime" class="kh-time">-20:47-</div>
+  </div>
+
+  <!-- Expandable Search + Xiaoshu Bookmarks + DIY Pins Shell -->
+  <div id="uiShell" class="ui-shell">
+    <!-- Custom DIY wallpaper shortcuts layer (visible when bookmarks collapsed) -->
+    <div id="wallpaperPinLayer" class="wallpaper-pin-layer" aria-label="壁纸快捷图标"></div>
+
+    <!-- Centered Search Bar (glides up smoothly when expanded) -->
+    <div class="search-stage">
+      <form id="searchForm" class="search-pill" autocomplete="off">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <span id="searchModeTag" class="search-mode-tag" hidden>书签</span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="搜索网页 · 输入 /关键词 搜索收藏夹"
+        />
+        <button id="expandBtn" type="button" class="expand-btn">展开收藏夹 ▾</button>
+      </form>
+    </div>
+
+    <!-- Bookmark Drawer -->
+    <section id="bookmarkStage" class="bookmark-stage" aria-label="收藏夹列表">
+      <div class="stage-top-hint">
+        <span>提示：长按任意书签拖动，即可自由固定到水面任意位置 · 鼠标划过水面可触发实时涟漪</span>
+        <button id="collapseBtn" type="button" class="collapse-inline-btn">收起收藏夹 ▴</button>
+      </div>
+      <div id="flowContainer" class="flow-container"></div>
+    </section>
+  </div>
+
+  <!-- Drag Feedback & Drop Removal Zone -->
+  <div id="dragGhost" class="drag-ghost" hidden></div>
+  <div id="pinRemoveZone" class="pin-remove-zone" hidden>松手即可从壁纸移除该快捷方式</div>
+
+  <!-- Right-click Context Menu -->
+  <div id="pinContextMenu" class="pin-context-menu" hidden>
+    <button id="ctxPinBtn" type="button">固定到壁纸桌面</button>
+    <button id="ctxUnpinBtn" type="button" hidden>从壁纸移除固定</button>
+    <button id="ctxNewTabBtn" type="button">在新标签页打开</button>
+  </div>
+
+  <!-- Corner minimal Settings button -->
+  <div class="corner-actions">
+    <button id="settingsBtn" type="button" class="corner-btn">⚙ 设置</button>
+  </div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <!-- Settings Drawer -->
+  <aside id="settingsDrawer" class="settings-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>卡比壁纸与收藏夹设置</h2>
+      <button id="closeSettingsBtn" type="button" class="close-btn" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="setting-group">
+        <div class="group-title">收藏夹排版</div>
+        <label class="setting-row">
+          <span>书签样式</span>
+          <select data-setting="bookmarkStyle">
+            <option value="square">方块大图标</option>
+            <option value="chip">紧凑条形卡片</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>图标大小</span>
+          <input type="range" min="48" max="88" step="4" data-setting="iconSize" />
+          <span class="val-badge" data-value-for="iconSize">62</span>
+        </label>
+        <label class="setting-row">
+          <span>分组底板透明度</span>
+          <input type="range" min="0.1" max="0.85" step="0.02" data-setting="boardOpacity" />
+          <span class="val-badge" data-value-for="boardOpacity">0.38</span>
+        </label>
+        <label class="setting-row">
+          <span>展开时背景模糊</span>
+          <input type="range" min="0" max="1" step="0.05" data-setting="expandBlur" />
+          <span class="val-badge" data-value-for="expandBlur">0.55</span>
+        </label>
+        <label class="setting-row">
+          <span>搜索引擎</span>
+          <select data-setting="searchEngine">
+            <option value="bing">Bing</option>
+            <option value="google">Google</option>
+            <option value="baidu">百度</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <div class="group-title">卡比与互动特效</div>
+        <label class="setting-row">
+          <span>鼠标水面涟漪互动</span>
+          <input type="checkbox" data-setting="cursorRipple" />
+        </label>
+        <label class="setting-row">
+          <span>卡比自然眨眼</span>
+          <input type="checkbox" data-setting="kirbyBlinking" />
+        </label>
+        <label class="setting-row">
+          <span>头顶音符 / 睡觉 zzZ</span>
+          <select data-setting="musicNote">
+            <option value="hide">隐藏 (原版默认)</option>
+            <option value="notes">飘浮音符</option>
+            <option value="sleep">睡觉 zzZ</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <div class="group-title">水域生态与光影</div>
+        <label class="setting-row">
+          <span>水下焦散光斑 (Caustics)</span>
+          <input type="checkbox" data-setting="waterCaustics" />
+        </label>
+        <label class="setting-row">
+          <span>焦散光纹密度</span>
+          <input type="range" min="0.6" max="3.0" step="0.1" data-setting="causticsGranularity" />
+          <span class="val-badge" data-value-for="causticsGranularity">1.5</span>
+        </label>
+        <label class="setting-row">
+          <span>泳镜小鱼 (Blippers)</span>
+          <input type="checkbox" data-setting="blippers" />
+        </label>
+        <label class="setting-row">
+          <span>水底游鱼群</span>
+          <input type="checkbox" data-setting="fish" />
+        </label>
+        <label class="setting-row">
+          <span>云朵投影飘动</span>
+          <input type="checkbox" data-setting="cloudShadows" />
+        </label>
+        <label class="setting-row">
+          <span>右上角阳光光束</span>
+          <input type="checkbox" data-setting="lightShaft" />
+        </label>
+        <label class="setting-row">
+          <span>水光尘埃光斑</span>
+          <input type="checkbox" data-setting="dustMotes" />
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <div class="group-title">性能与原版时钟</div>
+        <label class="setting-row">
+          <span>鼠标轻微视差</span>
+          <input type="checkbox" data-setting="parallax" />
+        </label>
+        <label class="setting-row">
+          <span>壁纸渲染精度</span>
+          <select data-setting="renderScale">
+            <option value="performance">极速流畅 (1.0x)</option>
+            <option value="balanced">高帧均衡 (1.25x 推荐)</option>
+            <option value="native">显示器原生</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>壁纸渲染帧率 (界面始终 144Hz)</span>
+          <select data-setting="wallpaperFps">
+            <option value="60">60 / 72 FPS (均衡推荐)</option>
+            <option value="144">144 Hz (原生满帧)</option>
+            <option value="30">30 FPS (极省电)</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>WebGL 显卡偏好</span>
+          <select data-setting="gpuPreference">
+            <option value="default">跟随浏览器默认</option>
+            <option value="high-performance">高性能显卡 (dGPU 优先)</option>
+            <option value="low-power">省电核显 (iGPU 优先)</option>
+          </select>
+        </label>
+        <div class="gpu-info-box">
+          <div class="gpu-info-line">当前渲染器：<span id="gpuRendererLabel">检测中...</span></div>
+          <div id="gpuReloadHint" class="gpu-reload-hint" hidden>
+            显卡偏好已保存，需刷新生效 <button id="gpuReloadBtn" type="button" class="mini-reload-btn">立即刷新</button>
+          </div>
+          <div class="gpu-info-tip">注：Windows 下 Edge 的核显/独显分配主要由系统「设置 → 显示 → 显示卡」中的 Edge 策略决定，插件内选项仅作 WebGL 偏好提示。</div>
+        </div>
+        <label class="setting-row">
+          <span>显示原版日期时钟</span>
+          <input type="checkbox" data-setting="showClock" />
+        </label>
+        <label class="setting-row">
+          <span>24 小时制</span>
+          <input type="checkbox" data-setting="clock24h" />
+        </label>
+        <label class="setting-row">
+          <span>显示秒数</span>
+          <input type="checkbox" data-setting="clockSeconds" />
+        </label>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <span class="hint-text">/ 搜索书签 · B 展开收藏夹 · Esc 收起</span>
+      <button id="resetSettingsBtn" type="button" class="corner-btn">恢复默认</button>
+    </div>
+  </aside>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
