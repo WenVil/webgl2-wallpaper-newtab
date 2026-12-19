@@ -1,64 +1,69 @@
-# WebGL2 Wallpaper NewTab — 把 Wallpaper Engine 原生复刻进浏览器新标签页
+# WebGL2 Wallpaper NewTab — Native Wallpaper Engine Scenes in Your Browser
 
-> **新思路抛砖引玉**：市面上大多数浏览器动态壁纸插件底层都是在死循环播放 MP4 视频——不仅体积臃肿，更**无法实时调节背景参数，也无法和壁纸元素实时交互**。  
-> 本项目探索了一种全新的 AI Agent 工程思路：**解析 Wallpaper Engine 原版 `scene.pkg` 图层、配置与着色器，用原生 WebGL2 实时复刻进浏览器 MV3 扩展**，并融合极简「小舒同学」风格收藏夹、居中搜索框与自由拖拽桌面快捷方式。
+**English** | [简体中文](README_zh.md)
+
+> **A new proof-of-concept approach**: Almost every "live wallpaper" browser extension simply loops a heavy MP4 video — meaning **zero live scene customization and zero real-time mouse interaction**.  
+> This project demonstrates an AI Agent workflow that **unpacks Wallpaper Engine `scene.pkg` layers, configs, and shaders and ports them natively to WebGL2 Manifest V3 extensions** — achieving 90%+ visual fidelity in just a few megabytes, paired with a minimalist bookmark dashboard and free-floating wallpaper shortcuts.
 
 ![P3R NewTab Preview](docs/preview_p3r.jpg)
 ![Swimming Kirby NewTab Preview](docs/preview_kirby.jpg)
 
 ---
 
-## 包含的两款独立浏览器插件
+## Included Standalone Extensions
 
-| 插件目录 | 原版灵感来源 | 体积 | 核心实时 WebGL2 特效 |
+Both extensions include **automatic English / Chinese UI detection** (matching your browser locale) plus an instant in-drawer language switcher.
+
+| Extension | Inspiration | Size | Live WebGL2 Effects |
 | --- | --- | --- | --- |
-| [`p3r-newtab/`](./p3r-newtab) | *Persona 3 Reload [4K + Day/Night cycle]* | ~7.9 MB | 32×32×32 3D LUT 白天/黄昏/夜晚自动循环、粉紫丁达尔光束、暴雨+车窗雨痕、暴雪+雾气、落樱、窗外高速铁轨运动模糊、吊环物理摆动、飞鸟/音符/睡觉特效、鼠标视差与光斑尘埃排斥、原版 P3R 倒三角/Anurati 双样式时钟 |
-| [`kirby-newtab/`](./kirby-newtab) | *Swimming Kirby [4K]* | ~3.6 MB | 原版 Voronoi 双层水下焦散 (`watercaustics`)、**2D 高度场水波物理模拟（鼠标划水与点击产生真实折射涟漪）**、4 只泳镜小鱼 (Blippers) 与游鱼群、气泡粒子、卡比自然眨眼与瞳孔微动、漂浮云朵投影、右上角阳光光束、夏日碧海+珊瑚粉定制主题 UI |
+| [`p3r-newtab/`](./p3r-newtab) | *Persona 3 Reload [4K + Day/Night cycle]* | ~7.9 MB | 32×32×32 3D LUT Day / Sunset / Night auto-cycle, golden Tyndall rays, heavy rain + window streaks, snow + fog, cherry blossoms, motion-blurred scrolling train rails, swinging straps, birds / floating notes / sleep Zzz, mouse parallax & dust repulsion, original P3R Type 1 & Anurati Type 2 clocks |
+| [`kirby-newtab/`](./kirby-newtab) | *Swimming Kirby [4K]* | ~3.6 MB | Native Voronoi dual-layer underwater caustics (`watercaustics`), **real-time 2D height-field wave simulation (glide or click for refractive ripples)**, 4 swimming Blippers & fish schools, rising bubbles, natural Kirby blinking & iris glance, drifting cloud shadows, corner sunbeams, Summer Lagoon & Coral Pink themed UI |
 
-> 附带工具：[`tools/unpack_pkg.py`](./tools/unpack_pkg.py) — 轻量级 Wallpaper Engine `scene.pkg` / `.tex` 解析参考脚本。
-
----
-
-## 共同的浏览器主页体验
-
-- **极简居中搜索框**：默认画面干净通透；输入网页关键词直接搜索，输入 `/关键词` 即刻秒搜原生浏览器书签（回车直达首个匹配）。
-- **144Hz 丝滑展开与 GPU 虚化**：点击「展开收藏夹」（或按 `B`）平滑上移搜索栏、铺开分组书签卡片，背景由 WebGL2 离屏高斯模糊在 GPU 上丝滑过渡，杜绝打字与滚动掉帧。
-- **自由拖拽固定快捷方式 (DIY Pins)**：展开书签后**长按任意书签拖动**，可自由贴到壁纸任意空白处；收起书签栏后依然常驻壁纸，右键或拖到底部移除区即可取消固定。
-- **实时参数设置抽屉**：右下角 `⚙ 设置` 实时调节壁纸所有图层/天气/粒子/帧率/精度，并内置当前 WebGL 渲染器检测与显卡偏好提示。
+> Bonus utility: [`tools/unpack_pkg.py`](./tools/unpack_pkg.py) — lightweight reference unpacker for Wallpaper Engine `scene.pkg` / `.tex` assets.
 
 ---
 
-## 安装方法（Edge / Chrome 通用）
+## Shared New Tab Experience
 
-1. 克隆或下载本仓库到本地。
-2. 在浏览器地址栏打开 `edge://extensions`（或 `chrome://extensions`）。
-3. 开启右上角 **开发人员模式**。
-4. 点击 **加载解压缩的扩展**，选择 `p3r-newtab` 或 `kirby-newtab` 文件夹即可生效（新开标签页自动展示）。
-
-> 注意：同一时间浏览器只允许一个扩展接管「新标签页」，切换插件时在扩展管理页启用对应插件即可。
+- **Minimalist Centered Search Bar**: Keeps the live scene clean by default. Type normally to search the web, or prefix with `/keyword` to filter native browser bookmarks instantly (press `Enter` to open the top match).
+- **144Hz GPU-Blurred Bookmark Drawer**: Click **Bookmarks ▾** (or press `B`) to glide the search pill upward and reveal grouped bookmark cards over a silky offscreen WebGL2 Gaussian blur.
+- **DIY Wallpaper Pins**: Long-press and drag any bookmark directly onto any open spot on the wallpaper — pinned shortcuts remain one click away even when bookmarks are collapsed (right-click or drag to the bottom zone to unpin).
+- **Live Scene & Performance Controls**: Click **⚙ Settings** in the bottom-right corner to tweak weather, time of day, particles, FPS cap, render resolution, language, and inspect the active WebGL2 GPU renderer.
 
 ---
 
-## 关于 Windows 双显卡（核显 / 独显）分配说明
+## Installation (Edge / Chrome / Brave / Arc)
 
-两款插件的设置面板中均已提供 **WebGL 显卡偏好 (`powerPreference`)** 选项并实时显示当前 WebGL 渲染器名称。  
-但在 Windows 双显卡笔记本上，Chromium / Edge 浏览器进程的核显与独显调度最终由操作系统接管：
-- 如需让 Edge 强制使用独显渲染：打开 **Windows 设置 → 系统 → 显示 → 显示卡**，找到 `Microsoft Edge`，选择 **高性能** 后完全重启 Edge 即可。
-- 实际使用中，两款插件均已做过零 GC 热循环与帧率/精度分级优化，核显即可轻松流畅运行且更省电。
+1. Clone or download this repository.
+2. Open `edge://extensions` (or `chrome://extensions`).
+3. Enable **Developer mode** in the corner.
+4. Click **Load unpacked** and select either `p3r-newtab` or `kirby-newtab`.
+5. Open a new tab and enjoy!
 
----
-
-## 后续构想：做成浏览器里的「Wallpaper Engine」
-
-这两款独立插件验证了一个关键结论：**超过 70% 的扩展框架、书签交互、设置持久化与模糊管线都可以高度复用**。  
-沿着这个方向，完全可以进一步抽象出一套**统一壁纸渲染接口与插件框架**：
-- 主插件只负责统一主页 UI、书签、设置面板与 WebGL2 生命周期调度；
-- AI Agent 负责解析任意 Wallpaper Engine 壁纸包并输出符合统一规范的独立壁纸模块（着色器 + 图层配置 + 主题色变量）；
-- 最终实现「一个插件自由导入多款交互式动态壁纸」，真正成为浏览器里的 Wallpaper Engine。
+> Note: Chromium browsers allow one extension to override the New Tab page at a time — simply toggle which extension is enabled on the extensions page to switch wallpapers.
 
 ---
 
-## 致谢与免责声明
+## GPU Assignment Note (Windows Dual-GPU Laptops)
 
-- 本项目仅作为个人技术研究、AI Agent 工作流演示与学习交流用途，**严禁用于任何商业用途**。
-- *Persona 3 Reload* 相关美术与角色版权归 ATLUS / SEGA 所有；*Kirby（星之卡比）* 相关角色版权归 Nintendo / HAL Laboratory 所有；原版动态壁纸创意归各自 Wallpaper Engine 创意工坊原作者所有。如有版权问题请联系移除。
+Both extensions expose a **WebGL GPU Preference (`powerPreference`)** selector and display the active WebGL2 renderer string inside **Settings**.  
+On Windows hybrid-GPU laptops (iGPU + dGPU), Chromium/Edge's GPU process assignment is primarily managed by Windows:
+- To run Edge on your dedicated GPU: open **Windows Settings → System → Display → Graphics**, select **Microsoft Edge**, set it to **High Performance**, and fully restart Edge.
+- Both extensions use zero-GC hot loops, instanced particles, and configurable FPS/resolution caps, so integrated GPUs handle them smoothly and efficiently out of the box.
+
+---
+
+## Future Vision: A True "Wallpaper Engine" Inside the Browser
+
+Building two totally different scenes proved that **over 70% of the extension shell — bookmark UX, drag-to-pin, settings persistence, blur passes, and i18n — is directly reusable**.  
+The logical next step is a **unified wallpaper rendering framework**:
+- A single host browser extension handles the homepage UI, bookmarks, settings schema, and WebGL2 lifecycle;
+- AI Agents unpack any Wallpaper Engine workshop scene and generate a standardized wallpaper module (shaders + layer config + theme tokens);
+- Users simply import multiple interactive WebGL2 wallpapers into one extension — turning it into a lightweight, real-time **Wallpaper Engine inside the browser**.
+
+---
+
+## Credits & Disclaimer
+
+- This repository is strictly for personal technical research, AI Agent workflow demonstration, and educational purposes (**non-commercial use only**).
+- *Persona 3 Reload* artwork and characters belong to ATLUS / SEGA. *Kirby* characters and artwork belong to Nintendo / HAL Laboratory. Original dynamic wallpaper compositions belong to their respective Wallpaper Engine Workshop creators. Please open an issue if any asset needs to be removed.

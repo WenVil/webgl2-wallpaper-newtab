@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Swimming Kirby NewTab - 书签与动态壁纸",
-  "version": "1.1.0",
-  "description": "WebGL2 实时复刻 Swimming Kirby 4K 动态水波焦散壁纸，融合小舒同学风格收藏夹、实时水面涟漪互动与自由拖拽桌面快捷方式。",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "version": "1.2.0",
+  "description": "__MSG_extDesc__",
   "icons": {
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"

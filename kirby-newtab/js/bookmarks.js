@@ -1,6 +1,7 @@
 // Xiaoshu bookmark flow + expandable center search + Samsung-style DIY wallpaper pins
+import { t } from './i18n.js';
 
-const DEMO_TREE = [
+const DEMO_TREE_ZH = [
   {
     id: '0',
     title: '',
@@ -33,6 +34,47 @@ const DEMO_TREE = [
               { id: '122', title: '网易云音乐', url: 'https://music.163.com/' },
               { id: '123', title: 'Kirby 官网', url: 'https://kirby.nintendo.com/' },
               { id: '124', title: 'Bangumi 番组计划', url: 'https://bgm.tv/' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const DEMO_TREE_EN = [
+  {
+    id: '0',
+    title: '',
+    children: [
+      {
+        id: '1',
+        title: 'Bookmarks Bar',
+        children: [
+          { id: '101', title: 'GitHub', url: 'https://github.com/' },
+          { id: '102', title: 'YouTube', url: 'https://www.youtube.com/' },
+          { id: '103', title: 'Reddit', url: 'https://www.reddit.com/' },
+          { id: '104', title: 'Translate', url: 'https://translate.google.com/' },
+          { id: '105', title: 'ChatGPT', url: 'https://chatgpt.com/' },
+          { id: '106', title: 'Hacker News', url: 'https://news.ycombinator.com/' },
+          {
+            id: '11',
+            title: 'Dev & Docs',
+            children: [
+              { id: '111', title: 'MDN Web Docs', url: 'https://developer.mozilla.org/' },
+              { id: '112', title: 'Can I Use', url: 'https://caniuse.com/' },
+              { id: '113', title: 'Stack Overflow', url: 'https://stackoverflow.com/' },
+              { id: '114', title: 'TypeScript', url: 'https://www.typescriptlang.org/' },
+            ],
+          },
+          {
+            id: '12',
+            title: 'Media & Gaming',
+            children: [
+              { id: '121', title: 'Steam', url: 'https://store.steampowered.com/' },
+              { id: '122', title: 'Spotify', url: 'https://open.spotify.com/' },
+              { id: '123', title: 'Kirby Official', url: 'https://kirby.nintendo.com/' },
+              { id: '124', title: 'MyAnimeList', url: 'https://myanimelist.net/' },
             ],
           },
         ],
@@ -128,7 +170,7 @@ function saveCollapsedSet(set) {
   }
 }
 
-function collectFlows(roots) {
+function collectFlows(roots, defaultFolder = 'Bookmarks') {
   const flows = [];
   const allItems = [];
 
@@ -147,7 +189,7 @@ function collectFlows(roots) {
     const children = node.children || [];
     const directLinks = children.filter((c) => Boolean(c.url));
     const subFolders = children.filter((c) => !c.url);
-    const label = node.title || '收藏夹';
+    const label = node.title || defaultFolder;
     const isRoot = node.id === '0';
     const nextPath = isRoot ? [] : (depth === 1 ? [] : [...pathParts, label]);
 
@@ -203,10 +245,11 @@ function createIconNode(title, url, boxClass, fallbackClass) {
 }
 
 export class BookmarkController {
-  constructor(els, getSettings, onOpenStateChange) {
+  constructor(els, getSettings, onOpenStateChange, getLang = () => 'en') {
     this.els = els;
     this.getSettings = getSettings;
     this.onOpenStateChange = onOpenStateChange;
+    this.getLang = getLang;
     this.flows = [];
     this.allItems = [];
     this.pins = [];
@@ -259,7 +302,8 @@ export class BookmarkController {
     if (scrim) scrim.classList.toggle('is-open', this.isOpen && !this.dragState);
     if (modeTag) modeTag.hidden = !this.inSearchMode;
     if (expandBtn) {
-      expandBtn.textContent = this.isOpen ? '收起收藏夹 ▴' : '展开收藏夹 ▾';
+      const lang = this.getLang();
+      expandBtn.textContent = this.isOpen ? t(lang, 'collapseBtn') : t(lang, 'expandBtn');
     }
   }
 
@@ -605,19 +649,22 @@ export class BookmarkController {
   }
 
   async reload() {
+    const lang = this.getLang();
+    const demo = lang === 'zh' ? DEMO_TREE_ZH : DEMO_TREE_EN;
     const tree = this.isLiveExtension
       ? await new Promise((resolve) => chrome.bookmarks.getTree(resolve))
-      : DEMO_TREE;
-    const { flows, allItems } = collectFlows(tree);
+      : demo;
+    const { flows, allItems } = collectFlows(tree, t(lang, 'defaultFolder'));
     this.flows = flows;
     this.allItems = allItems;
     this.renderBoard();
   }
 
   createBoardTile(item, styleMode) {
+    const lang = this.getLang();
     const a = document.createElement('a');
     a.href = item.url;
-    a.title = `${item.title}\n${item.url}\n(长按可拖到壁纸固定)`;
+    a.title = t(lang, 'tileTip', { title: item.title, url: item.url });
 
     if (styleMode === 'chip') {
       a.className = 'chip-item';
@@ -640,13 +687,14 @@ export class BookmarkController {
   }
 
   renderPins() {
+    const lang = this.getLang();
     const { pinLayer } = this.els;
     pinLayer.replaceChildren();
     for (const pin of this.pins) {
       const a = document.createElement('a');
       a.className = 'wallpaper-pin';
       a.href = pin.url;
-      a.title = `${pin.title} · 长按拖动位置，右键可移除`;
+      a.title = t(lang, 'pinTip', { title: pin.title });
       a.style.left = `${pin.xPct}%`;
       a.style.top = `${pin.yPct}%`;
 
@@ -682,13 +730,16 @@ export class BookmarkController {
 
       const head = document.createElement('div');
       head.className = 'flow-header';
-      const t = document.createElement('span');
-      t.className = 'flow-title';
-      t.textContent = this.searchQuery ? `收藏夹匹配 "${this.searchQuery}"` : '收藏夹快速筛选 (继续输入关键词)';
+      const lang = this.getLang();
+      const tEl = document.createElement('span');
+      tEl.className = 'flow-title';
+      tEl.textContent = this.searchQuery
+        ? t(lang, 'searchMatchTitle', { q: this.searchQuery })
+        : t(lang, 'searchPromptTitle');
       const m = document.createElement('span');
       m.className = 'flow-meta';
-      m.textContent = `${matches.length} 项 · 回车打开首个结果`;
-      head.append(t, m);
+      m.textContent = t(lang, 'searchCountMeta', { n: matches.length });
+      head.append(tEl, m);
 
       const body = document.createElement('div');
       body.className = `flow-grid flow-grid-${tileStyle}`;
@@ -698,7 +749,7 @@ export class BookmarkController {
       if (matches.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'flow-empty';
-        empty.textContent = '未找到匹配的收藏夹书签，按 Enter 直接使用网页搜索。';
+        empty.textContent = t(lang, 'searchEmpty');
         body.appendChild(empty);
       }
       sec.append(head, body);

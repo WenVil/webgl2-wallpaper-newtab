@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P3R 收藏夹新标签页</title>
+  <title>P3R Live Wallpaper New Tab</title>
   <link rel="icon" type="image/png" href="icons/icon48.png" />
   <link rel="stylesheet" href="css/newtab.css" />
 </head>
@@ -36,7 +36,7 @@
   <!-- Expandable Search + Xiaoshu Bookmarks + DIY Pins Shell -->
   <div id="uiShell" class="ui-shell" data-clock="type1">
     <!-- Custom DIY wallpaper shortcuts layer (always visible when bookmarks collapsed) -->
-    <div id="wallpaperPinLayer" class="wallpaper-pin-layer" aria-label="壁纸快捷图标"></div>
+    <div id="wallpaperPinLayer" class="wallpaper-pin-layer" aria-label="Wallpaper Shortcuts"></div>
 
     <!-- Centered Search Bar (glides up smoothly when expanded) -->
     <div class="search-stage">
@@ -45,22 +45,23 @@
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
         </svg>
-        <span id="searchModeTag" class="search-mode-tag" hidden>书签</span>
+        <span id="searchModeTag" class="search-mode-tag" data-i18n="searchModeTag" hidden>Bookmarks</span>
         <input
           id="searchInput"
           class="search-input"
           type="search"
-          placeholder="搜索网页 · 输入 /关键词 搜索收藏夹"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Search the web · Type /keyword to filter bookmarks"
         />
-        <button id="expandBtn" type="button" class="expand-btn">展开收藏夹 ▾</button>
+        <button id="expandBtn" type="button" class="expand-btn" data-i18n="expandBtn">Bookmarks ▾</button>
       </form>
     </div>
 
     <!-- Bookmark Drawer -->
-    <section id="bookmarkStage" class="bookmark-stage" aria-label="收藏夹列表">
+    <section id="bookmarkStage" class="bookmark-stage" aria-label="Bookmarks">
       <div class="stage-top-hint">
-        <span>提示：长按任意书签拖动，即可自由固定到壁纸任意位置</span>
-        <button id="collapseBtn" type="button" class="collapse-inline-btn">收起收藏夹 ▴</button>
+        <span data-i18n="stageHint">Tip: Long-press and drag any bookmark to pin it anywhere on the wallpaper</span>
+        <button id="collapseBtn" type="button" class="collapse-inline-btn" data-i18n="collapseBtn">Collapse ▴</button>
       </div>
       <div id="flowContainer" class="flow-container"></div>
     </section>
@@ -68,18 +69,18 @@
 
   <!-- Drag Feedback & Drop Removal Zone -->
   <div id="dragGhost" class="drag-ghost" hidden></div>
-  <div id="pinRemoveZone" class="pin-remove-zone" hidden>松手即可从壁纸移除该快捷方式</div>
+  <div id="pinRemoveZone" class="pin-remove-zone" data-i18n="pinRemoveZone" hidden>Release to remove shortcut from wallpaper</div>
 
   <!-- Right-click Context Menu -->
   <div id="pinContextMenu" class="pin-context-menu" hidden>
-    <button id="ctxPinBtn" type="button">固定到壁纸桌面</button>
-    <button id="ctxUnpinBtn" type="button" hidden>从壁纸移除固定</button>
-    <button id="ctxNewTabBtn" type="button">在新标签页打开</button>
+    <button id="ctxPinBtn" type="button" data-i18n="ctxPinBtn">Pin to wallpaper</button>
+    <button id="ctxUnpinBtn" type="button" data-i18n="ctxUnpinBtn" hidden>Unpin from wallpaper</button>
+    <button id="ctxNewTabBtn" type="button" data-i18n="ctxNewTabBtn">Open in new tab</button>
   </div>
 
   <!-- Corner minimal Settings button -->
   <div class="corner-actions">
-    <button id="settingsBtn" type="button" class="corner-btn">⚙ 设置</button>
+    <button id="settingsBtn" type="button" class="corner-btn" data-i18n="settingsBtn">⚙ Settings</button>
   </div>
 
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
@@ -87,196 +88,205 @@
   <!-- Settings Drawer -->
   <aside id="settingsDrawer" class="settings-drawer" aria-hidden="true">
     <div class="drawer-header">
-      <h2>壁纸与收藏夹设置</h2>
-      <button id="closeSettingsBtn" type="button" class="close-btn" aria-label="关闭">✕</button>
+      <h2 data-i18n="drawerTitle">Wallpaper &amp; Bookmark Settings</h2>
+      <button id="closeSettingsBtn" type="button" class="close-btn" data-i18n-aria="closeAria" aria-label="Close">✕</button>
     </div>
 
     <div class="drawer-body">
       <div class="setting-group">
-        <div class="group-title">收藏夹排版</div>
+        <div class="group-title" data-i18n="groupBookmarks">Bookmarks &amp; Interface</div>
         <label class="setting-row">
-          <span>书签样式</span>
-          <select data-setting="bookmarkStyle">
-            <option value="square">方块大图标</option>
-            <option value="chip">紧凑条形卡片</option>
+          <span data-i18n="languageLabel">Language</span>
+          <select data-setting="language">
+            <option value="auto" data-i18n="langAuto">Auto (Browser)</option>
+            <option value="en" data-i18n="langEn">English</option>
+            <option value="zh" data-i18n="langZh">简体中文</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>图标大小</span>
+          <span data-i18n="bookmarkStyle">Bookmark Style</span>
+          <select data-setting="bookmarkStyle">
+            <option value="square" data-i18n="styleSquare">Square Tiles</option>
+            <option value="chip" data-i18n="styleChip">Compact Chips</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="iconSize">Icon Size</span>
           <input type="range" min="48" max="88" step="4" data-setting="iconSize" />
           <span class="val-badge" data-value-for="iconSize">62</span>
         </label>
         <label class="setting-row">
-          <span>分组底板透明度</span>
+          <span data-i18n="boardOpacity">Card Opacity</span>
           <input type="range" min="0.1" max="0.85" step="0.02" data-setting="boardOpacity" />
           <span class="val-badge" data-value-for="boardOpacity">0.42</span>
         </label>
         <label class="setting-row">
-          <span>展开时背景模糊</span>
+          <span data-i18n="expandBlur">Expand Background Blur</span>
           <input type="range" min="0" max="1" step="0.05" data-setting="expandBlur" />
           <span class="val-badge" data-value-for="expandBlur">0.65</span>
         </label>
         <label class="setting-row">
-          <span>搜索引擎</span>
+          <span data-i18n="searchEngine">Search Engine</span>
           <select data-setting="searchEngine">
             <option value="bing">Bing</option>
             <option value="google">Google</option>
-            <option value="baidu">百度</option>
+            <option value="baidu" data-i18n="engineBaidu">Baidu</option>
           </select>
         </label>
       </div>
 
       <div class="setting-group">
-        <div class="group-title">昼夜与角色</div>
+        <div class="group-title" data-i18n="groupTimeChar">Time of Day &amp; Characters</div>
         <label class="setting-row">
-          <span>昼夜时段</span>
+          <span data-i18n="timeOfDay">Time of Day</span>
           <select data-setting="timeOfDay">
-            <option value="cycle">自动循环 (05/17/20时)</option>
-            <option value="day">白天 (Day)</option>
-            <option value="sunset">黄昏 (Sunset)</option>
-            <option value="night">夜晚 (Night)</option>
+            <option value="cycle" data-i18n="todCycle">Auto Cycle (05/17/20h)</option>
+            <option value="day" data-i18n="todDay">Day</option>
+            <option value="sunset" data-i18n="todSunset">Sunset</option>
+            <option value="night" data-i18n="todNight">Night</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>车厢角色</span>
+          <span data-i18n="character">Passengers</span>
           <select data-setting="character">
-            <option value="both">理 &amp; 埃癸斯</option>
-            <option value="protag">仅结城理 (+书包)</option>
-            <option value="aigis">仅埃癸斯 (+书包)</option>
+            <option value="both" data-i18n="charBoth">Makoto &amp; Aigis</option>
+            <option value="protag" data-i18n="charProtag">Makoto Only (+Bag)</option>
+            <option value="aigis" data-i18n="charAigis">Aigis Only (+Bag)</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>耳机音符 / 睡觉特效</span>
+          <span data-i18n="musicNotes">Headphone Notes / Sleep</span>
           <select data-setting="musicNotes">
-            <option value="notes">飘浮音符 (原版默认)</option>
-            <option value="sleep">睡觉 Zzz</option>
-            <option value="hide">隐藏</option>
+            <option value="notes" data-i18n="notesOn">Floating Notes (Default)</option>
+            <option value="sleep" data-i18n="notesSleep">Sleeping Zzz</option>
+            <option value="hide" data-i18n="notesHide">Hidden</option>
           </select>
         </label>
       </div>
 
       <div class="setting-group">
-        <div class="group-title">天气与氛围粒子</div>
+        <div class="group-title" data-i18n="groupWeather">Weather &amp; Atmosphere</div>
         <label class="setting-row">
-          <span>天气模式</span>
+          <span data-i18n="weather">Weather Mode</span>
           <select data-setting="weather">
-            <option value="normal">晴朗 (Normal)</option>
-            <option value="rain">暴雨 + 车窗雨痕</option>
-            <option value="snow">暴雪 + 雾气</option>
+            <option value="normal" data-i18n="weatherNormal">Clear (Normal)</option>
+            <option value="rain" data-i18n="weatherRain">Heavy Rain + Streaks</option>
+            <option value="snow" data-i18n="weatherSnow">Snow + Fog</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>樱花飘落 (白昼/黄昏)</span>
+          <span data-i18n="sakuraDaySunset">Cherry Blossoms (Day/Sunset)</span>
           <input type="checkbox" data-setting="sakuraDaySunset" />
         </label>
         <label class="setting-row">
-          <span>樱花飘落 (夜晚)</span>
+          <span data-i18n="sakuraNight">Cherry Blossoms (Night)</span>
           <input type="checkbox" data-setting="sakuraNight" />
         </label>
         <label class="setting-row">
-          <span>窗外飞鸟 (白昼/黄昏)</span>
+          <span data-i18n="birdsDaySunset">Window Birds (Day/Sunset)</span>
           <input type="checkbox" data-setting="birdsDaySunset" />
         </label>
         <label class="setting-row">
-          <span>窗外飞鸟 (夜晚)</span>
+          <span data-i18n="birdsNight">Window Birds (Night)</span>
           <input type="checkbox" data-setting="birdsNight" />
         </label>
         <label class="setting-row">
-          <span>空气光斑尘埃</span>
+          <span data-i18n="dustMotes">Ambient Dust Motes</span>
           <input type="range" min="0" max="2" step="0.1" data-setting="dustMotes" />
           <span class="val-badge" data-value-for="dustMotes">0.7</span>
         </label>
         <label class="setting-row">
-          <span>梦幻光圈 Bokeh</span>
+          <span data-i18n="bokehParticles">Bokeh Light Orbs</span>
           <input type="checkbox" data-setting="bokehParticles" />
         </label>
       </div>
 
       <div class="setting-group">
-        <div class="group-title">列车动态与景深</div>
+        <div class="group-title" data-i18n="groupTrain">Train Motion &amp; Performance</div>
         <label class="setting-row">
-          <span>列车行驶滚动</span>
+          <span data-i18n="trainMoving">Train Rail Scrolling</span>
           <input type="checkbox" data-setting="trainMoving" />
         </label>
         <label class="setting-row">
-          <span>窗外铁轨速度</span>
+          <span data-i18n="railingSpeed">Railing Speed</span>
           <input type="range" min="-2" max="2" step="0.05" data-setting="railingSpeed" />
           <span class="val-badge" data-value-for="railingSpeed">-1.15</span>
         </label>
         <label class="setting-row">
-          <span>车身微震与吊环摆动</span>
+          <span data-i18n="trainShake">Cabin Shake &amp; Straps</span>
           <input type="checkbox" data-setting="trainShake" />
         </label>
         <label class="setting-row">
-          <span>鼠标视差响应</span>
+          <span data-i18n="parallax">Mouse Parallax</span>
           <input type="checkbox" data-setting="parallax" />
         </label>
         <label class="setting-row">
-          <span>窗外景深虚化</span>
+          <span data-i18n="bokehBlur">Window Depth Blur</span>
           <input type="range" min="0" max="1" step="0.05" data-setting="bokehBlur" />
           <span class="val-badge" data-value-for="bokehBlur">0</span>
         </label>
         <label class="setting-row">
-          <span>壁纸渲染精度</span>
+          <span data-i18n="renderScale">Render Resolution</span>
           <select data-setting="renderScale">
-            <option value="performance">极速流畅 (1.0x)</option>
-            <option value="balanced">高帧均衡 (1.25x 推荐)</option>
-            <option value="native">显示器原生</option>
+            <option value="performance" data-i18n="scalePerf">Performance (1.0x)</option>
+            <option value="balanced" data-i18n="scaleBalanced">Balanced (1.25x Rec.)</option>
+            <option value="native" data-i18n="scaleNative">Native Display</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>壁纸渲染帧率 (界面始终 144Hz)</span>
+          <span data-i18n="wallpaperFps">Wallpaper FPS (UI stays 144Hz)</span>
           <select data-setting="wallpaperFps">
-            <option value="60">60 / 72 FPS (零输入延迟推荐)</option>
-            <option value="144">144 Hz (原生满帧)</option>
-            <option value="30">30 FPS (极省电)</option>
+            <option value="60" data-i18n="fps60">60 / 72 FPS (Low Latency)</option>
+            <option value="144" data-i18n="fps144">144 Hz (Native)</option>
+            <option value="30" data-i18n="fps30">30 FPS (Power Saver)</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>WebGL 显卡偏好</span>
+          <span data-i18n="gpuPreference">WebGL GPU Preference</span>
           <select data-setting="gpuPreference">
-            <option value="default">跟随浏览器默认</option>
-            <option value="high-performance">高性能显卡 (dGPU 优先)</option>
-            <option value="low-power">省电核显 (iGPU 优先)</option>
+            <option value="default" data-i18n="gpuDefault">Browser Default</option>
+            <option value="high-performance" data-i18n="gpuHigh">High Performance (dGPU)</option>
+            <option value="low-power" data-i18n="gpuLow">Power Saving (iGPU)</option>
           </select>
         </label>
         <div class="gpu-info-box">
-          <div class="gpu-info-line">当前渲染器：<span id="gpuRendererLabel">检测中...</span></div>
+          <div class="gpu-info-line"><span class="gpu-prefix" data-i18n="gpuCurrentPrefix">Active Renderer: </span><span id="gpuRendererLabel" data-i18n="gpuDetecting">Detecting...</span></div>
           <div id="gpuReloadHint" class="gpu-reload-hint" hidden>
-            显卡偏好已保存，需刷新生效 <button id="gpuReloadBtn" type="button" class="mini-reload-btn">立即刷新</button>
+            <span data-i18n="gpuReloadPrompt">Saved — reload to apply</span>
+            <button id="gpuReloadBtn" type="button" class="mini-reload-btn" data-i18n="gpuReloadBtn">Reload Now</button>
           </div>
-          <div class="gpu-info-tip">注：Windows 下 Edge 的核显/独显分配主要由系统「设置 → 显示 → 显示卡」中的 Edge 策略决定，插件内选项仅作 WebGL 偏好提示。</div>
+          <div class="gpu-info-tip" data-i18n="gpuTip">Note: On Windows, Edge GPU assignment is primarily controlled by Windows Settings → Display → Graphics; this acts as a WebGL preference hint.</div>
         </div>
       </div>
 
       <div class="setting-group">
-        <div class="group-title">原版 P3R 时钟与徽标</div>
+        <div class="group-title" data-i18n="groupClock">Original P3R Clock &amp; Logo</div>
         <label class="setting-row">
-          <span>时钟样式</span>
+          <span data-i18n="clockType">Clock Style</span>
           <select data-setting="clockType">
-            <option value="type1">右上角原版倒三角 (Type 1)</option>
-            <option value="type2">顶部居中 Anurati (Type 2)</option>
-            <option value="hide">隐藏时钟</option>
+            <option value="type1" data-i18n="clockType1">Corner Triangle (Type 1)</option>
+            <option value="type2" data-i18n="clockType2">Top Center Anurati (Type 2)</option>
+            <option value="hide" data-i18n="clockHide">Hidden</option>
           </select>
         </label>
         <label class="setting-row">
-          <span>24 小时制</span>
+          <span data-i18n="clock24h">24-Hour Clock</span>
           <input type="checkbox" data-setting="clock24h" />
         </label>
         <label class="setting-row">
-          <span>显示秒数</span>
+          <span data-i18n="clockSeconds">Show Seconds</span>
           <input type="checkbox" data-setting="clockSeconds" />
         </label>
         <label class="setting-row">
-          <span>显示 P3R 原版 Logo</span>
+          <span data-i18n="showP3Logo">Show P3R Corner Logo</span>
           <input type="checkbox" data-setting="showP3Logo" />
         </label>
       </div>
     </div>
 
     <div class="drawer-footer">
-      <span class="hint-text">/ 搜索书签 · B 展开收藏夹 · Esc 收起</span>
-      <button id="resetSettingsBtn" type="button" class="corner-btn">恢复默认</button>
+      <span class="hint-text" data-i18n="footerShortcuts">/ Search Bookmarks · B Toggle · Esc Close</span>
+      <button id="resetSettingsBtn" type="button" class="corner-btn" data-i18n="resetBtn">Reset Defaults</button>
     </div>
   </aside>
 

@@ -715,7 +715,7 @@ body {
   top: 0;
   right: 0;
   bottom: 0;
-  width: 344px;
+  width: 376px;
   max-width: 92vw;
   z-index: 40;
   background: rgba(11, 52, 66, 0.95);
@@ -836,7 +836,7 @@ body {
   line-height: 1.4;
 }
 
-.gpu-info-line span {
+.gpu-info-line #gpuRendererLabel {
   color: var(--lagoon-aqua);
 }
 

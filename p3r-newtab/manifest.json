@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "P3R NewTab - 书签与动态壁纸",
-  "version": "1.1.0",
-  "description": "Persona 3 Reload WebGL2 动态列车新标签页，集成浏览器原生收藏夹看板、自由拖拽快捷方式与昼夜天气切换。",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "version": "1.2.0",
+  "description": "__MSG_extDesc__",
   "icons": {
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"

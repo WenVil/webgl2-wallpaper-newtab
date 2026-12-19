@@ -1,9 +1,11 @@
 import { KirbySceneEngine } from './engine.js';
 import { BookmarkController } from './bookmarks.js';
+import { resolveLang, applyTranslations, t } from './i18n.js';
 
 const STORAGE_KEY = 'kirby_newtab_settings_v1';
 
 const DEFAULT_SETTINGS = {
+  language: 'auto', // 'auto' | 'en' | 'zh'
   cursorRipple: true,
   kirbyBlinking: true,
   musicNote: 'hide', // 'hide' | 'notes' | 'sleep'
@@ -170,6 +172,8 @@ function createClockUpdater(getSettings) {
 
 async function main() {
   const settings = await loadStoredSettings();
+  let currentLang = resolveLang(settings.language);
+  applyTranslations(currentLang);
   applyCssVars(settings);
 
   const canvas = document.getElementById('sceneCanvas');
@@ -182,6 +186,17 @@ async function main() {
   const updateSettings = (patch) => {
     Object.assign(settings, patch);
     saveStoredSettings(settings);
+    if ('language' in patch) {
+      currentLang = resolveLang(settings.language);
+      applyTranslations(currentLang);
+      if (bmCtrl) {
+        bmCtrl.reload();
+        bmCtrl.renderPins();
+        bmCtrl.syncOpenUi();
+      }
+      const gpuEl = document.getElementById('gpuRendererLabel');
+      if (gpuEl) gpuEl.textContent = engine.getGpuInfo();
+    }
     applyCssVars(settings);
     updateClock();
     if ('renderScale' in patch) engine.resize();
@@ -218,7 +233,8 @@ async function main() {
       engine.setUiExpanded(isExpandedBlur);
       const hud = document.getElementById('kirbyClockHud');
       if (hud) hud.classList.toggle('is-dimmed', Boolean(isExpandedBlur));
-    }
+    },
+    () => currentLang
   );
 
   await bmCtrl.init();
@@ -263,7 +279,7 @@ async function main() {
     });
   } catch (err) {
     console.error(err);
-    loadingMask.textContent = `渲染初始化失败: ${err.message}`;
+    loadingMask.textContent = t(currentLang, 'initFailed', { msg: err.message });
   }
 }
 
