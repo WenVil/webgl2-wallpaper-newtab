@@ -487,8 +487,8 @@ export class P3RSceneEngine {
     const gl = this.gl;
     const bw = Math.max(2, Math.floor(w * 0.6));
     const bh = Math.max(2, Math.floor(h * 0.6));
-    const uw = Math.max(2, Math.floor(w * 0.35));
-    const uh = Math.max(2, Math.floor(h * 0.35));
+    const uw = Math.max(2, Math.floor(w * 0.5));
+    const uh = Math.max(2, Math.floor(h * 0.5));
     if (
       this.rtA && this.rtA.w === bw && this.rtA.h === bh &&
       this.rtUiA && this.rtUiA.w === uw && this.rtUiA.h === uh

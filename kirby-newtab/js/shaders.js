@@ -70,7 +70,7 @@ void main() {
   if (col.a < 0.004) discard;
   // Soft underwater depth blend so Blippers look naturally submerged beneath the caustics
   vec3 straight = col.rgb / col.a;
-  straight = mix(straight, vec3(0.24, 0.68, 0.74), 0.16);
+  straight = mix(straight, vec3(0.18, 0.72, 0.80), 0.22);
   fragColor = vec4(straight * col.a * uAlpha, col.a * uAlpha);
 }
 `;
@@ -89,8 +89,11 @@ uniform float uTime;
 uniform float uAlpha;
 
 void main() {
-  // Subtle perspective squash matching original perspective(bottom: -0.49)
-  vec2 pUV = vUV;
+  // Gentle perspective foreshortening + smooth elliptical outer fade (no hard quad edges)
+  vec2 centered = vUV - vec2(0.5);
+  float edgeFade = 1.0 - smoothstep(0.32, 0.50, length(centered));
+  if (edgeFade < 0.003) discard;
+  vec2 pUV = vec2(0.5 + centered.x * mix(1.0, 0.86, vUV.y), vUV.y);
   float flowPhase = texture(uFlowPhase, pUV * 10.0).r;
   vec2 flowMask = (texture(uFlowMask, pUV).rg - vec2(0.498)) * 2.0;
   float flowAmount = length(flowMask);
@@ -120,8 +123,8 @@ void main() {
   vec4 f2 = mix(texture(uTex, clamp(base + uvOff2.xy, 0.0, 1.0)), texture(uTex, clamp(base + uvOff2.zw, 0.0, 1.0)), blend2);
   vec4 col = mix(texture(uTex, base), mix(f1, f2, smoothstep(0.2, 0.8, flowPhase)), clamp(flowAmount, 0.0, 1.0));
 
-  float luma = max(col.r, max(col.g, col.b));
-  if (luma < 0.01) discard;
+  float luma = max(col.r, max(col.g, col.b)) * edgeFade;
+  if (luma < 0.008) discard;
   // Soft luminous water ring highlights (additive-like bright foam rings)
   vec3 tint = vec3(0.84, 0.98, 1.0) * luma * uAlpha;
   fragColor = vec4(tint, luma * uAlpha);
@@ -156,13 +159,13 @@ void main() {
   float proj = clamp(dot(lDir, texDelta), 0.0, distL);
   vec2 posOnLine = uPrevMouse + lDir * proj;
 
-  vec2 d = (vUV - posOnLine) * vec2(uAspect, 1.0) * (18.0 / max(0.1, uRippleScale));
+  vec2 d = (vUV - posOnLine) * vec2(uAspect, 1.0) * (17.5 / max(0.1, uRippleScale));
   float r = length(d);
   if (r < 1.0) {
     float bell = cos(r * 1.5707963);
     bell = bell * bell;
-    float moveImp = min(0.72, distL * 24.0);
-    float clickImp = uMouseDown * 0.92;
+    float moveImp = min(0.46, distL * 16.0);
+    float clickImp = uMouseDown * 0.74;
     h = clamp(h - (moveImp + clickImp) * bell, -1.0, 1.0);
   }
 
@@ -258,7 +261,7 @@ void main() {
     uv += vec2(rOff.x, -rOff.y);
   }
 
-  // 3. True 2D wave surface-normal refraction + crisp sunlit ring crests
+  // 3. True 2D wave surface-normal refraction + silky sunlit ring crests
   float rippleSpec = 0.0;
   float rippleShade = 0.0;
   if (uCursorRippleOn > 0.5) {
@@ -268,11 +271,11 @@ void main() {
     float hD = texture(uSimTex, clamp(vUV - vec2(0.0, ts.y), 0.0, 1.0)).r;
     float hU = texture(uSimTex, clamp(vUV + vec2(0.0, ts.y), 0.0, 1.0)).r;
     vec2 grad = vec2(hR - hL, hU - hD) * 2.0;
-    uv += grad * 0.068;
+    uv += grad * 0.058;
 
     float slopeLight = dot(grad, vec2(0.55, 0.835));
-    rippleSpec = smoothstep(0.015, 0.24, slopeLight) * 0.44;
-    rippleShade = smoothstep(0.015, 0.26, -slopeLight) * 0.13;
+    rippleSpec = smoothstep(0.02, 0.28, slopeLight) * 0.34;
+    rippleShade = smoothstep(0.02, 0.28, -slopeLight) * 0.11;
   }
 
   vec2 clampedUV = clamp(uv, 0.0, 1.0);
@@ -340,7 +343,6 @@ uniform sampler2D uShakeGrowMask;
 uniform sampler2D uShakeBreathe;
 uniform sampler2D uShakeBreatheMask;
 uniform sampler2D uShakeSway;
-uniform sampler2D uShakeRight;
 
 uniform float uTime;
 uniform float uBlink; // 0 = open, 1 = closed blink
@@ -390,10 +392,9 @@ void main() {
     uv += sBreathe * (0.05 * 0.05) * fBreathe * breatheMask;
   }
 
-  float sSway = evalFrictionShake(1.0, 1.2, 0.0);
+  float sSway = evalFrictionShake(1.0, 1.2, 1.0) - 0.5;
   vec2 fSway = (texture(uShakeSway, vUV).rg - vec2(0.498)) * 2.0;
-  vec2 fRight = (texture(uShakeRight, vUV).rg - vec2(0.498)) * 2.0;
-  uv += sSway * (0.07 * 0.07) * (fSway + fRight) * 0.45;
+  uv += sSway * (0.07 * 0.07) * fSway * 0.55;
 
   // 3. Exact WE iris glance (speed=0.7, rough=0.2, noiseAmount=0.5)
   float irisMask = texture(uIrisMask, uv).r;
@@ -409,56 +410,55 @@ void main() {
     uv += da * 0.001 * irisMask;
   }
 
-  // 4. Smooth Kirby blinking (compresses both tilted eyes into cute curved pink eyelids + dark smile lashes)
-  float lashLine = 0.0;
-  if (uBlink > 0.005) {
-    // Tilt face axis ~15.5 degrees matching Kirby's adorable tilted head
-    float c = 0.9636;
-    float s = 0.2672;
-
-    // Left eye (0.3315, 0.6078) & Right eye (0.4420, 0.6405)
-    for (int e = 0; e < 2; e++) {
-      vec2 ec = (e == 0) ? vec2(0.3315, 0.6078) : vec2(0.4420, 0.6405);
-      vec2 er = (e == 0) ? vec2(0.029, 0.047) : vec2(0.031, 0.050);
-      vec2 d = uv - ec;
-      vec2 r = vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
-      vec2 n = r / er;
-      float r2 = dot(n, n);
-      if (r2 < 1.15) {
-        float openFrac = max(0.04, 1.0 - uBlink * 0.96);
-        // Gentle happy upward arch along closed lid seam
-        float arch = -0.14 * (1.0 - n.x * n.x) * uBlink;
-        float ny = n.y - arch;
-        float insideOpen = abs(ny) / openFrac;
-        if (insideOpen < 1.0 && abs(n.x) < 1.0) {
-          // Squeeze eye vertically
-          vec2 squeezed = vec2(r.x, (ny / openFrac) * er.y);
-          vec2 back = vec2(squeezed.x * c - squeezed.y * s, squeezed.x * s + squeezed.y * c);
-          uv = ec + back;
-        } else {
-          // Sample Kirby's own forehead/cheek pink skin just above/below the eye!
-          float side = ny >= 0.0 ? 1.18 : -1.18;
-          vec2 skinLocal = vec2(r.x * 0.65, side * er.y);
-          vec2 skinBack = vec2(skinLocal.x * c - skinLocal.y * s, skinLocal.x * s + skinLocal.y * c);
-          uv = ec + skinBack;
-        }
-        // Cute crisp curved lash crease when nearly closed
-        if (uBlink > 0.55) {
-          float seamDist = abs(ny);
-          float xMask = smoothstep(0.95, 0.65, abs(n.x));
-          lashLine = max(lashLine, smoothstep(0.11, 0.03, seamDist) * xMask * smoothstep(0.55, 0.95, uBlink));
-        }
-      }
-    }
-  }
-
   vec4 col = texture(uTex, clamp(uv, 0.0, 1.0));
   if (col.a < 0.004) discard;
   vec3 straight = col.rgb / col.a;
 
-  // Apply crisp dark eyelid lash line during blink peak
-  if (lashLine > 0.005) {
-    straight = mix(straight, vec3(0.14, 0.08, 0.14), lashLine * 0.92);
+  // 4. Seamless Kirby blinking (pixel-aligned -9 deg eyelids + pure skin gradient + cute curved lash)
+  if (uBlink > 0.004) {
+    // Exact -9.0 degree eye axis measured from Kirby.png
+    const float c = 0.987688;
+    const float s = -0.156434;
+
+    for (int e = 0; e < 2; e++) {
+      vec2 ec = (e == 0) ? vec2(0.3325, 0.5958) : vec2(0.4429, 0.6302);
+      vec2 er = (e == 0) ? vec2(0.0325, 0.0675) : vec2(0.0330, 0.0650);
+
+      vec2 d = uv - ec;
+      vec2 r = vec2(d.x * c + d.y * s, -d.x * s + d.y * c);
+      vec2 n = r / er;
+      float rLen = length(n);
+      float eyeArea = 1.0 - smoothstep(0.88, 1.12, rLen);
+
+      if (eyeArea > 0.001) {
+        // Sample Kirby's own clean pink forehead & cheek skin just outside the eye outline
+        vec2 topOff = vec2(s * (1.24 * er.y), -c * (1.24 * er.y));
+        vec2 botOff = vec2(-s * (1.24 * er.y), c * (1.24 * er.y));
+        vec4 tSample = texture(uTex, ec + topOff);
+        vec4 bSample = texture(uTex, ec + botOff);
+        vec3 skinTop = tSample.rgb / max(0.01, tSample.a);
+        vec3 skinBot = bSample.rgb / max(0.01, bSample.a);
+        vec3 lidSkin = mix(skinTop, skinBot, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
+
+        // Gentle upward happy arch along closing seam
+        float arch = -0.18 * (1.0 - min(1.0, n.x * n.x)) * uBlink;
+        float ny = n.y - arch;
+        float upperEdge = mix(-1.12, 0.14, uBlink);
+        float lowerEdge = mix(1.12, 0.14, uBlink);
+
+        float upperLid = smoothstep(upperEdge + 0.10, upperEdge - 0.10, ny);
+        float lowerLid = smoothstep(lowerEdge - 0.10, lowerEdge + 0.10, ny);
+        float lidCover = max(upperLid, lowerLid);
+
+        straight = mix(straight, lidSkin, eyeArea * lidCover);
+
+        // Cute clean anti-aliased curved closed-eye crease
+        float seamDist = abs(ny - upperEdge);
+        float xFade = smoothstep(0.95, 0.62, abs(n.x));
+        float lashAlpha = smoothstep(0.11, 0.035, seamDist) * xFade * smoothstep(0.25, 0.72, uBlink) * eyeArea;
+        straight = mix(straight, vec3(0.16, 0.10, 0.15), lashAlpha * 0.90);
+      }
+    }
   }
 
   // 5. Exact WE eye highlight shimmer pulse (speed=2, amount=0.3)
@@ -483,13 +483,22 @@ uniform float uTime;
 uniform float uAlpha;
 
 void main() {
-  // Use hardware GL_REPEAT without fract() so mipmap derivatives stay seamless across wrap edges
+  // Softly blurred cloud shadows matching original WE 2-pass blur (eliminates sharp texture grain on Kirby)
   vec2 uv = vec2(vUV.x - uTime * 0.022, vUV.y);
-  vec4 c = texture(uTex, uv);
-  if (c.a < 0.004) discard;
-  // Soft cool-lagoon shadow cast by sunlit overhead clouds
+  const float radX = 0.012;
+  const float radY = 0.020;
+  float aAcc = textureLod(uTex, uv, 3.0).a * 0.24;
+  aAcc += textureLod(uTex, uv + vec2( radX,  0.0), 3.0).a * 0.11;
+  aAcc += textureLod(uTex, uv + vec2(-radX,  0.0), 3.0).a * 0.11;
+  aAcc += textureLod(uTex, uv + vec2( 0.0,  radY), 3.0).a * 0.11;
+  aAcc += textureLod(uTex, uv + vec2( 0.0, -radY), 3.0).a * 0.11;
+  aAcc += textureLod(uTex, uv + vec2( radX * 0.72,  radY * 0.72), 3.0).a * 0.08;
+  aAcc += textureLod(uTex, uv + vec2(-radX * 0.72,  radY * 0.72), 3.0).a * 0.08;
+  aAcc += textureLod(uTex, uv + vec2( radX * 0.72, -radY * 0.72), 3.0).a * 0.08;
+  aAcc += textureLod(uTex, uv + vec2(-radX * 0.72, -radY * 0.72), 3.0).a * 0.08;
+  if (aAcc < 0.004) discard;
   vec3 shadowCol = vec3(0.06, 0.25, 0.34);
-  float a = c.a * uAlpha;
+  float a = aAcc * uAlpha;
   fragColor = vec4(shadowCol * a, a);
 }
 `;

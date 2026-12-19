@@ -207,6 +207,7 @@ async function main() {
 
   const canvas = document.getElementById('sceneCanvas');
   const loadingMask = document.getElementById('loadingMask');
+  const initialGpuPref = settings.gpuPreference || 'default';
   const engine = new P3RSceneEngine(canvas, settings);
 
   let updateClock = () => {};
@@ -231,7 +232,7 @@ async function main() {
     if ('renderScale' in patch) engine.resize();
     if ('gpuPreference' in patch) {
       const note = document.getElementById('gpuReloadHint');
-      if (note) note.hidden = false;
+      if (note) note.hidden = (settings.gpuPreference || 'default') === initialGpuPref;
     }
     if (bmCtrl && ('bookmarkStyle' in patch || 'iconSize' in patch)) {
       bmCtrl.renderBoard();

@@ -256,7 +256,9 @@ export function createKirbyParticleLayers() {
     enabledFn: (s) => (s.settings.blippers && s.blipperPositions && s.blipperPositions.length > 0 ? 1 : 0),
     spawnFn: (prewarm, s) => {
       if (!s || !s.blipperPositions || s.blipperPositions.length === 0) return null;
-      const b = s.blipperPositions[Math.floor(Math.random() * s.blipperPositions.length)];
+      const visible = s.blipperPositions.filter((bp) => bp.x > -120 && bp.x < 3960 && bp.y > -120 && bp.y < 2280);
+      if (visible.length === 0) return null;
+      const b = visible[Math.floor(Math.random() * visible.length)];
       const life = rand(2.5, 4.5);
       const sz = rand(55, 125);
       return {
@@ -360,8 +362,8 @@ export function createKirbyParticleLayers() {
       const life = rand(5.2, 8.8);
       const baseH = rand(105, 165);
       return {
-        x: 2040 + rand(-25, 25),
-        y: 1220 + rand(-20, 20),
+        x: 2060 + rand(-25, 25),
+        y: 1345 + rand(-20, 20),
         baseH,
         sx: baseH * (130 / 258) * 0.35,
         sy: baseH * 0.35,
@@ -405,8 +407,8 @@ export function createKirbyParticleLayers() {
     spawnFn: (prewarm) => {
       const life = 3.2;
       return {
-        x: 2180 + rand(-12, 12),
-        y: 1210 + rand(-10, 10),
+        x: 2165 + rand(-14, 14),
+        y: 1370 + rand(-12, 12),
         vx: rand(-12, 12),
         vy: rand(42, 62),
         sx: 32,

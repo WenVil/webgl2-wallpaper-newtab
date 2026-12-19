@@ -178,6 +178,7 @@ async function main() {
 
   const canvas = document.getElementById('sceneCanvas');
   const loadingMask = document.getElementById('loadingMask');
+  const initialGpuPref = settings.gpuPreference || 'default';
   const engine = new KirbySceneEngine(canvas, settings);
 
   let updateClock = () => {};
@@ -202,7 +203,7 @@ async function main() {
     if ('renderScale' in patch) engine.resize();
     if ('gpuPreference' in patch) {
       const note = document.getElementById('gpuReloadHint');
-      if (note) note.hidden = false;
+      if (note) note.hidden = (settings.gpuPreference || 'default') === initialGpuPref;
     }
     if (bmCtrl && ('bookmarkStyle' in patch || 'iconSize' in patch)) {
       bmCtrl.renderBoard();
@@ -263,9 +264,11 @@ async function main() {
     if (e.button === 0 && e.target === canvas) engine.setMouseDown(true);
   });
   window.addEventListener('mouseup', () => engine.setMouseDown(false));
+  window.addEventListener('blur', () => engine.setMouseDown(false));
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      engine.setMouseDown(false);
       engine.pause();
     } else {
       updateClock();

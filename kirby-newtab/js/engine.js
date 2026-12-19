@@ -22,13 +22,12 @@ const MAX_INSTANCES = 512;
 const SIM_W = 256;
 const SIM_H = 144;
 
-// 4 Swimming Blippers matching scene.json [9, 12, 14, 16]:
-// 2 swimming from upper-left toward lower-right, 2 mirrored swimming from upper-right toward lower-left
+// 4 Swimming Blippers cleanly staggered across distinct lanes (never stacking on top of each other)
 const BLIPPER_ROUTES = [
-  { startX: -480, startY: 2560, endX: 4320, endY: 160,  duration: 28, offset: 0.08, flipX: false, scale: 0.64, rot: 0.06,  phase: 0.0 },
-  { startX: -320, startY: 1850, endX: 4280, endY: -420, duration: 32, offset: 0.58, flipX: false, scale: 0.58, rot: 0.02,  phase: 1.7 },
-  { startX: 4320, startY: 2520, endX: -480, endY: 280,  duration: 30, offset: 0.32, flipX: true,  scale: 0.62, rot: -0.05, phase: 3.1 },
-  { startX: 4220, startY: 1750, endX: -420, endY: -360, duration: 35, offset: 0.80, flipX: true,  scale: 0.54, rot: -0.02, phase: 4.5 },
+  { startX: -480, startY: 2560, endX: 4320, endY: 220,  duration: 29, offset: 0.06, flipX: false, scale: 0.62, rot: 0.05,  phase: 0.0 },
+  { startX: -360, startY: 1620, endX: 4280, endY: -460, duration: 33, offset: 0.56, flipX: false, scale: 0.56, rot: 0.02,  phase: 1.7 },
+  { startX: 4320, startY: 2520, endX: -480, endY: 320,  duration: 31, offset: 0.31, flipX: true,  scale: 0.60, rot: -0.05, phase: 3.1 },
+  { startX: 4220, startY: 1600, endX: -420, endY: -420, duration: 36, offset: 0.81, flipX: true,  scale: 0.53, rot: -0.02, phase: 4.5 },
 ];
 
 function compileShader(gl, type, src) {
@@ -347,7 +346,6 @@ export class KirbySceneEngine {
       ['kShakeBreathe', 'assets/masks/kirby_shake_breathe.png', { premultiply: false }],
       ['kShakeBreatheMask', 'assets/masks/kirby_shake_breathe_mask.png', { premultiply: false }],
       ['kShakeSway', 'assets/masks/kirby_shake_sway.png', { premultiply: false }],
-      ['kShakeRight', 'assets/masks/kirby_shake_right.png', { premultiply: false }],
 
       ['halo', 'assets/particles/halo.png', { premultiply: true }],
       ['bubble1', 'assets/particles/bubble1.png', { premultiply: true, mipmap: true }],
@@ -412,7 +410,6 @@ export class KirbySceneEngine {
       gl.uniform1i(ku.uShakeBreathe, 8);
       gl.uniform1i(ku.uShakeBreatheMask, 9);
       gl.uniform1i(ku.uShakeSway, 10);
-      gl.uniform1i(ku.uShakeRight, 11);
 
       gl.useProgram(this.programs.clouds.prog);
       gl.uniform1i(this.programs.clouds.uniforms.uTex, 0);
@@ -458,8 +455,8 @@ export class KirbySceneEngine {
 
   ensureTargets(w, h) {
     const gl = this.gl;
-    const uw = Math.max(2, Math.floor(w * 0.35));
-    const uh = Math.max(2, Math.floor(h * 0.35));
+    const uw = Math.max(2, Math.floor(w * 0.5));
+    const uh = Math.max(2, Math.floor(h * 0.5));
     if (
       this.rtPool && this.rtPool.w === w && this.rtPool.h === h &&
       this.rtUiA && this.rtUiA.w === uw && this.rtUiA.h === uh
@@ -751,7 +748,7 @@ export class KirbySceneEngine {
         gl.uniform1f(ap.uniforms.uMouseDown, splashNow);
         gl.uniform1f(ap.uniforms.uAspect, aspect);
         gl.uniform1f(ap.uniforms.uDt, FIXED_SIM_DT);
-        gl.uniform1f(ap.uniforms.uRippleScale, 0.56);
+        gl.uniform1f(ap.uniforms.uRippleScale, 0.62);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
         // Simulate propagation & decay -> rtSimA
@@ -836,10 +833,10 @@ export class KirbySceneEngine {
       gl.useProgram(p.prog);
       gl.bindVertexArray(this.quadVao);
       gl.uniform4fv(u.uView, view);
-      gl.uniform4f(u.uRect, 2445, 1185, 3100, 1750);
+      gl.uniform4f(u.uRect, 2455, 1210, 2950, 1720);
       gl.uniform1f(u.uRot, 0);
       gl.uniform1f(u.uTime, this.time);
-      gl.uniform1f(u.uAlpha, 0.36);
+      gl.uniform1f(u.uAlpha, 0.34);
       this.bindTexUnit(0, 'ripple360');
       this.bindTexUnit(1, 'rippleFlow');
       this.bindTexUnit(2, 'flowPhase');
@@ -910,7 +907,6 @@ export class KirbySceneEngine {
       this.bindTexUnit(8, 'kShakeBreathe');
       this.bindTexUnit(9, 'kShakeBreatheMask');
       this.bindTexUnit(10, 'kShakeSway');
-      this.bindTexUnit(11, 'kShakeRight');
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
@@ -927,7 +923,7 @@ export class KirbySceneEngine {
       gl.uniform4f(u.uRect, 2005, 920, 4420, 2480);
       gl.uniform1f(u.uRot, 0.369);
       gl.uniform1f(u.uTime, this.time);
-      gl.uniform1f(u.uAlpha, 0.24);
+      gl.uniform1f(u.uAlpha, 0.21);
       this.bindTexUnit(0, 'clouds');
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
